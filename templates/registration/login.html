@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Log in | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+    <section class="auth-panel">
+        <div class="auth-heading">
+            <p class="eyebrow mb-2">FitTrack Portal</p>
+            <h1 class="h3 fw-semibold mb-2">Sign in to operations</h1>
+            <p class="text-secondary mb-0">Use a seeded demo account to open the role-specific workflow screens.</p>
+        </div>
+        <div class="auth-body">
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">Please check your username and password.</div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Log in</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

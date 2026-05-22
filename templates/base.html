@@ -1,0 +1,88 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FitTrack Final Sim{% endblock %}</title>
+    <link rel="icon" href="data:,">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-fittrack sticky-top">
+        <div class="container-fluid nav-container">
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+                {% if nav_modules %}
+                    <button class="btn btn-sidebar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#moduleSidebar" aria-controls="moduleSidebar" aria-expanded="true">
+                        <span class="sidebar-toggle-lines" aria-hidden="true"></span>
+                        <span>Modules</span>
+                    </button>
+                {% endif %}
+                <a class="navbar-brand fw-semibold" href="{% url 'core:home' %}">
+                    <span class="brand-mark">FT</span>
+                    <span class="brand-copy">
+                        <span class="brand-title">FitTrack</span>
+                        <span class="brand-subtitle">Final Sim</span>
+                    </span>
+                </a>
+            </div>
+            <div class="nav-actions d-flex align-items-center gap-2">
+                <span class="badge text-bg-light role-badge">{{ current_role }}</span>
+                {% if request.user.is_authenticated %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-nav-outline" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-sm btn-primary" href="{% url 'login' %}">Log in</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="page-shell">
+        <div class="app-layout">
+            {% if nav_modules %}
+                <aside class="module-sidebar collapse show" id="moduleSidebar">
+                    <div class="sidebar-inner">
+                        <div class="sidebar-heading">
+                            <span>Role modules</span>
+                            <strong>{{ current_role }}</strong>
+                        </div>
+                        <nav class="sidebar-nav" aria-label="Role modules">
+                            {% for module in nav_modules %}
+                                <a class="sidebar-link{% if request.resolver_match.app_name == module.app %} active{% endif %}" href="{% url module.url_name %}">
+                                    <span>{{ module.label }}</span>
+                                </a>
+                            {% endfor %}
+                        </nav>
+                    </div>
+                </aside>
+            {% endif %}
+            <div class="content-shell">
+                <div class="container py-4 py-lg-5">
+                    {% if messages %}
+                        <div class="mb-3">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags|default:'info' }} mb-2" role="alert">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("[data-auto-show-modal]").forEach(function (modalElement) {
+                bootstrap.Modal.getOrCreateInstance(modalElement).show();
+            });
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

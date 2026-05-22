@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Facility | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'facilities:index' as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete facility" confirm_message="Delete this facility? Facilities with bookings are protected." confirm_object=facility.name confirm_button_label="Delete Facility" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

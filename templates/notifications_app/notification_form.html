@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <section class="module-section">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                    <p class="text-uppercase text-secondary small fw-semibold mb-2">Notifications</p>
+                    <h1 class="h3 fw-semibold mb-0">{{ title }}</h1>
+                </div>
+                <a class="btn btn-outline-secondary btn-sm" href="{% url 'notifications_app:index' %}">Back</a>
+            </div>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% include "shared/form_fields.html" %}
+                <button class="btn btn-primary" type="submit">Save Notification</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

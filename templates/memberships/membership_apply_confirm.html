@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for Membership | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <section class="module-section">
+            <p class="text-uppercase text-secondary small fw-semibold mb-2">Membership application</p>
+            <h1 class="h3 fw-semibold">Apply for {{ plan.name }}</h1>
+            <p class="text-secondary">{{ plan.description|default:"Submit this plan for staff review." }}</p>
+            <div class="detail-row mb-3">
+                <span>Plan details</span>
+                <strong>PHP {{ plan.price }} for {{ plan.duration_days }} days</strong>
+            </div>
+            {% if existing_membership %}
+                <div class="alert alert-info">
+                    You already have a {{ existing_membership.get_status_display|lower }} request for this plan.
+                </div>
+                <a class="btn btn-primary" href="{% url 'memberships:membership_detail' existing_membership.pk %}">View Membership</a>
+                <a class="btn btn-outline-secondary" href="{% url 'memberships:index' %}">Back</a>
+            {% else %}
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#membershipApplyModal">Submit Application</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'memberships:index' %}">Cancel</a>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% if not existing_membership %}
+    <div class="modal fade" id="membershipApplyModal" tabindex="-1" aria-labelledby="membershipApplyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="membershipApplyModalLabel">Submit membership application</h2>
+                        <a class="btn-close" href="{% url 'memberships:index' %}" aria-label="Close"></a>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-secondary mb-2">Submit this plan for staff review?</p>
+                        <p class="mb-0"><strong>{{ plan.name }}</strong></p>
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn btn-outline-secondary" href="{% url 'memberships:index' %}">Cancel</a>
+                        <button class="btn btn-primary" type="submit">Submit Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

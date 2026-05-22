@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Membership Detail | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<section class="module-section mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-secondary small fw-semibold mb-2">Membership record</p>
+            <h1 class="h3 fw-semibold mb-1">{{ membership.member.get_full_name|default:membership.member.username }}</h1>
+            <p class="text-secondary mb-0">{{ membership.plan.name }} membership</p>
+        </div>
+        <div class="d-flex align-items-start gap-2 flex-wrap">
+            <a class="btn btn-outline-secondary" href="{% url 'memberships:index' %}">Back</a>
+            {% if is_manager %}
+                <a class="btn btn-primary" href="{% url 'memberships:membership_update' membership.pk %}">Edit Membership</a>
+                <a class="btn btn-outline-primary" href="{% url 'memberships:membership_payment_create' membership.pk %}">Record Payment</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="detail-row">
+                <span>Plan</span>
+                <strong>{{ membership.plan.name }}</strong>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="detail-row">
+                <span>Status</span>
+                <strong>{{ membership.get_status_display }}</strong>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="detail-row">
+                <span>Period</span>
+                <strong>{{ membership.start_date }} to {{ membership.end_date }}</strong>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="detail-row">
+                <span>Notes</span>
+                <strong>{{ membership.notes|default:"No notes" }}</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="module-section">
+    <h2 class="h5 mb-3">Payment History</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    {% if is_manager %}<th class="text-end">Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td>PHP {{ payment.amount }}</td>
+                        <td>{{ payment.paid_on }}</td>
+                        <td>{{ payment.get_method_display }}</td>
+                        <td>{{ payment.reference_number|default:"-" }}</td>
+                        {% if is_manager %}
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" href="{% url 'memberships:payment_update' payment.pk %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'memberships:payment_delete' payment.pk %}">Delete</a>
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}5{% else %}4{% endif %}" class="text-secondary">No payment records yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

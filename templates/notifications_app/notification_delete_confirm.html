@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Notification | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'notifications_app:index' as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete notification" confirm_message="Delete this notification?" confirm_object=notification.title confirm_button_label="Delete Notification" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
+        <h1 class="h2 fw-semibold mb-2">Notifications</h1>
+        <p class="mb-0 text-secondary">View database-backed notification history for demo actions and announcements.</p>
+    </div>
+    {% if is_manager %}
+        <a class="btn btn-primary align-self-start" href="{% url 'notifications_app:notification_create' %}">Create Notification</a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="metric-panel"><span>Notifications</span><strong>{{ notification_count }}</strong></div>
+    </div>
+    <div class="col-md-6">
+        <div class="metric-panel"><span>Unread</span><strong>{{ unread_count }}</strong></div>
+    </div>
+</div>
+
+<section class="module-section">
+    <h2 class="h5 mb-3">Notification History</h2>
+    <div class="list-group list-group-flush">
+        {% for notification in notifications %}
+            <div class="list-group-item px-0">
+                <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <strong>{{ notification.title }}</strong>
+                            <span class="badge text-bg-{{ notification.level }}">{{ notification.get_level_display }}</span>
+                            {% if notification.is_read %}
+                                <span class="badge text-bg-secondary">Read</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">Unread</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-secondary mb-1">{{ notification.message }}</p>
+                        <span class="text-secondary small">For {{ notification.recipient.username }} &middot; {{ notification.created_at }}</span>
+                    </div>
+                    <div class="btn-group btn-group-sm align-self-start">
+                        {% if notification.is_read %}
+                            <form method="post" action="{% url 'notifications_app:notification_mark_unread' notification.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-secondary" type="submit">Mark Unread</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{% url 'notifications_app:notification_mark_read' notification.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-secondary" type="submit">Mark Read</button>
+                            </form>
+                        {% endif %}
+                        {% if is_manager %}
+                            <a class="btn btn-outline-danger" href="{% url 'notifications_app:notification_delete' notification.pk %}">Delete</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-secondary mb-0">No notifications yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

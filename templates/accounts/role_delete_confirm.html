@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Role | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'accounts:index' as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete role" confirm_message="Delete this role? Roles with assigned users are protected." confirm_object=role.name confirm_button_label="Delete Role" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

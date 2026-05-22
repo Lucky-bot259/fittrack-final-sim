@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Facilities | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
+        <h1 class="h2 fw-semibold mb-2">Facilities and Venue Booking</h1>
+        <p class="mb-0 text-secondary">
+            {% if is_manager %}
+                Maintain gym venues, review bookings, and update reservation statuses.
+            {% else %}
+                Browse available venues and submit booking requests for staff approval.
+            {% endif %}
+        </p>
+    </div>
+    <div class="d-flex align-items-start gap-2 flex-wrap">
+        <a class="btn btn-primary" href="{% url 'facilities:booking_create' %}">Create Booking</a>
+        {% if is_manager %}
+            <a class="btn btn-outline-primary" href="{% url 'facilities:facility_create' %}">Create Facility</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Facilities shown</span>
+            <strong>{{ facility_count }}</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Pending bookings</span>
+            <strong>{{ pending_booking_count }}</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Approved bookings</span>
+            <strong>{{ approved_booking_count }}</strong>
+        </div>
+    </div>
+</div>
+
+<section class="module-section mb-4">
+    <h2 class="h5 mb-3">{% if is_manager %}Facilities{% else %}Available Facilities{% endif %}</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Facility</th>
+                    <th>Location</th>
+                    <th>Capacity</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                    {% if is_manager %}<th class="text-end">Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for facility in facilities %}
+                    <tr>
+                        <td>
+                            <strong>{{ facility.name }}</strong>
+                            <div class="text-secondary small">{{ facility.description|default:"No description" }}</div>
+                        </td>
+                        <td>{{ facility.location }}</td>
+                        <td>{{ facility.capacity }}</td>
+                        <td>{{ facility.opens_at }} to {{ facility.closes_at }}</td>
+                        <td>
+                            {% if facility.is_active %}
+                                <span class="badge text-bg-success">Active</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        {% if is_manager %}
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" href="{% url 'facilities:facility_update' facility.pk %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'facilities:facility_delete' facility.pk %}">Delete</a>
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}6{% else %}5{% endif %}" class="text-secondary">No facilities available yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="module-section">
+    <h2 class="h5 mb-3">{% if is_manager %}Venue Bookings{% else %}My Venue Bookings{% endif %}</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    {% if is_manager %}<th>Member</th>{% endif %}
+                    <th>Facility</th>
+                    <th>Schedule</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                    {% if is_manager %}<th class="text-end">Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        {% if is_manager %}<td class="fw-semibold">{{ booking.member.username }}</td>{% endif %}
+                        <td>{{ booking.facility.name }}</td>
+                        <td>{{ booking.booking_date }} {{ booking.start_time }}-{{ booking.end_time }}</td>
+                        <td>{{ booking.purpose|default:"-" }}</td>
+                        <td>
+                            {% if booking.status == "approved" %}
+                                <span class="badge text-bg-success">{{ booking.get_status_display }}</span>
+                            {% elif booking.status == "pending" %}
+                                <span class="badge text-bg-warning">{{ booking.get_status_display }}</span>
+                            {% elif booking.status == "cancelled" %}
+                                <span class="badge text-bg-danger">{{ booking.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">{{ booking.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        {% if is_manager %}
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" href="{% url 'facilities:booking_update' booking.pk %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'facilities:booking_delete' booking.pk %}">Delete</a>
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}6{% else %}4{% endif %}" class="text-secondary">No bookings yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

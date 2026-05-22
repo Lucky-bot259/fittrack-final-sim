@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<section class="portal-header mb-4">
+    <div>
+        <p class="eyebrow mb-2">FitTrack Operations Portal</p>
+        <h1 class="h2 fw-semibold mb-2">Gym workflow command center</h1>
+        <p class="portal-copy mb-0">Open the modules used for the academic demo: members, bookings, coaching, attendance, stock, feedback, analytics, and audit history.</p>
+    </div>
+</section>
+
+<section class="portal-grid">
+    {% for module in modules %}
+        <article class="module-card portal-module-card h-100">
+            <div class="module-card-body">
+                <div class="module-card-kicker">Module {{ forloop.counter|stringformat:"02d" }}</div>
+                <h2 class="h5 mb-2">{{ module.title }}</h2>
+                <p class="mb-3">{{ module.summary }}</p>
+                <div class="module-card-footer">
+                    <span>{{ module.label }}</span>
+                    <span aria-hidden="true">Open</span>
+                </div>
+            </div>
+            <a class="stretched-link" href="{% url module.url_name %}" aria-label="Open {{ module.title }}"></a>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

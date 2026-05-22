@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Memberships | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
+        <h1 class="h2 fw-semibold mb-2">Memberships</h1>
+        <p class="mb-0 text-secondary">
+            {% if is_manager %}
+                Manage plans, assign memberships to members, update status, and record simple payments.
+            {% else %}
+                View your current membership, plan details, and payment history.
+            {% endif %}
+        </p>
+    </div>
+    {% if is_manager %}
+        <div class="d-flex align-items-start gap-2 flex-wrap">
+            <a class="btn btn-primary" href="{% url 'memberships:membership_create' %}">Assign Membership</a>
+            <a class="btn btn-outline-primary" href="{% url 'memberships:plan_create' %}">Create Plan</a>
+            <a class="btn btn-outline-primary" href="{% url 'memberships:payment_create' %}">Record Payment</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Plans shown</span>
+            <strong>{{ plan_count }}</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Active memberships</span>
+            <strong>{{ active_membership_count }}</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Payments recorded</span>
+            <strong>PHP {{ payment_total }}</strong>
+        </div>
+    </div>
+</div>
+
+{% if is_manager %}
+    <section class="module-section mb-4">
+        <h2 class="h5 mb-3">Membership Plans</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Price</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Assigned</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plan in plans %}
+                        <tr>
+                            <td>
+                                <strong>{{ plan.name }}</strong>
+                                <div class="text-secondary small">{{ plan.description|default:"No description" }}</div>
+                            </td>
+                            <td>PHP {{ plan.price }}</td>
+                            <td>{{ plan.duration_days }} days</td>
+                            <td>
+                                {% if plan.is_active %}
+                                    <span class="badge text-bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ plan.member_count }}</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" href="{% url 'memberships:plan_update' plan.pk %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'memberships:plan_delete' plan.pk %}">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-secondary">No membership plans yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% else %}
+    <section class="module-section mb-4">
+        <h2 class="h5 mb-3">Available Plans</h2>
+        <div class="row g-3">
+            {% for plan in plans %}
+                <div class="col-md-6 col-xl-4">
+                    <article class="plan-card h-100">
+                        <div>
+                            <h3 class="h5">{{ plan.name }}</h3>
+                            <p class="text-secondary">{{ plan.description|default:"Membership plan available for application." }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-end gap-3">
+                            <div>
+                                <span class="d-block text-secondary small">Price</span>
+                                <strong>PHP {{ plan.price }}</strong>
+                                <span class="d-block text-secondary small">{{ plan.duration_days }} days</span>
+                            </div>
+                            {% if plan.pk in applied_plan_ids %}
+                                <span class="badge text-bg-success">Applied</span>
+                            {% else %}
+                                <a class="btn btn-primary btn-sm" href="{% url 'memberships:membership_apply' plan.pk %}">Apply</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-secondary mb-0">No active plans are available right now.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+<section class="module-section mb-4">
+    <h2 class="h5 mb-3">{% if is_manager %}Assigned Memberships{% else %}My Memberships{% endif %}</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    {% if is_manager %}<th>Member</th>{% endif %}
+                    <th>Plan</th>
+                    <th>Dates</th>
+                    <th>Status</th>
+                    <th>Paid</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for membership in memberships %}
+                    <tr>
+                        {% if is_manager %}<td class="fw-semibold">{{ membership.member.username }}</td>{% endif %}
+                        <td>{{ membership.plan.name }}</td>
+                        <td>{{ membership.start_date }} to {{ membership.end_date }}</td>
+                        <td>
+                            {% if membership.is_current %}
+                                <span class="badge text-bg-success">Current</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">{{ membership.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>PHP {{ membership.paid_total|default:0 }}</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-secondary" href="{% url 'memberships:membership_detail' membership.pk %}">View</a>
+                                {% if is_manager %}
+                                    <a class="btn btn-outline-secondary" href="{% url 'memberships:membership_update' membership.pk %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'memberships:membership_delete' membership.pk %}">Delete</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}6{% else %}5{% endif %}" class="text-secondary">No membership records yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="module-section">
+    <h2 class="h5 mb-3">Recent Payments</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    {% if is_manager %}<th>Member</th>{% endif %}
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Method</th>
+                    {% if is_manager %}<th class="text-end">Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        {% if is_manager %}<td class="fw-semibold">{{ payment.membership.member.username }}</td>{% endif %}
+                        <td>{{ payment.membership.plan.name }}</td>
+                        <td>PHP {{ payment.amount }}</td>
+                        <td>{{ payment.paid_on }}</td>
+                        <td>{{ payment.get_method_display }}</td>
+                        {% if is_manager %}
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" href="{% url 'memberships:payment_update' payment.pk %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'memberships:payment_delete' payment.pk %}">Delete</a>
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}6{% else %}4{% endif %}" class="text-secondary">No payments recorded yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

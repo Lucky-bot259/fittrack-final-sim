@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
+        <h1 class="h2 fw-semibold mb-2">Attendance</h1>
+        <p class="mb-0 text-secondary">
+            {% if is_manager %}
+                Record member check-ins and maintain attendance history for gym operations.
+            {% else %}
+                View attendance history from the demo database.
+            {% endif %}
+        </p>
+    </div>
+    {% if is_manager %}
+        <a class="btn btn-primary align-self-start" href="{% url 'attendance:attendance_create' %}">Create Attendance Log</a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="metric-panel"><span>Total logs</span><strong>{{ log_count }}</strong></div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-panel"><span>Today</span><strong>{{ today_count }}</strong></div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-panel"><span>Open visits</span><strong>{{ open_count }}</strong></div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-panel"><span>Members</span><strong>{{ member_count }}</strong></div>
+    </div>
+</div>
+
+<section class="module-section">
+    <h2 class="h5 mb-3">Attendance History</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Source</th>
+                    <th>Notes</th>
+                    {% if is_manager %}<th class="text-end">Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td class="fw-semibold">{{ log.member.username }}</td>
+                        <td>{{ log.check_in_at }}</td>
+                        <td>{{ log.check_out_at|default:"Still checked in" }}</td>
+                        <td>{{ log.get_source_display }}</td>
+                        <td>{{ log.notes|default:"-" }}</td>
+                        {% if is_manager %}
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" href="{% url 'attendance:attendance_update' log.pk %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'attendance:attendance_delete' log.pk %}">Delete</a>
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}6{% else %}5{% endif %}" class="text-secondary">No attendance logs yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

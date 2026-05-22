@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Coaching | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
+        <h1 class="h2 fw-semibold mb-2">Coach Management</h1>
+        <p class="mb-0 text-secondary">
+            {% if is_manager %}
+                Manage coach profiles, schedule appointments, complete sessions, and review session reports.
+            {% elif is_coach %}
+                View assigned appointments, complete sessions, and save session reports.
+            {% else %}
+                Browse coaches and book appointments for training support.
+            {% endif %}
+        </p>
+    </div>
+    <div class="d-flex align-items-start gap-2 flex-wrap">
+        {% if not is_coach %}
+            <a class="btn btn-primary" href="{% url 'coaching:appointment_create' %}">Create Appointment</a>
+        {% endif %}
+        {% if is_manager %}
+            <a class="btn btn-outline-primary" href="{% url 'coaching:coach_create' %}">Create Coach Profile</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Coaches shown</span>
+            <strong>{{ coach_count }}</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Pending appointments</span>
+            <strong>{{ pending_count }}</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel">
+            <span>Completed sessions</span>
+            <strong>{{ completed_count }}</strong>
+        </div>
+    </div>
+</div>
+
+{% if not is_coach %}
+    <section class="module-section mb-4">
+        <h2 class="h5 mb-3">{% if is_manager %}Coach Profiles{% else %}Available Coaches{% endif %}</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Coach</th>
+                        <th>Specialization</th>
+                        <th>Experience</th>
+                        <th>Status</th>
+                        {% if is_manager %}<th class="text-end">Actions</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for coach in coaches %}
+                        <tr>
+                            <td>
+                                <strong>{{ coach.user.get_full_name|default:coach.user.username }}</strong>
+                                <div class="text-secondary small">{{ coach.bio|default:"No bio yet" }}</div>
+                            </td>
+                            <td>{{ coach.specialization }}</td>
+                            <td>{{ coach.years_experience }} year{{ coach.years_experience|pluralize }}</td>
+                            <td>
+                                {% if coach.is_active %}
+                                    <span class="badge text-bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            {% if is_manager %}
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <a class="btn btn-outline-secondary" href="{% url 'coaching:coach_update' coach.pk %}">Edit</a>
+                                        <a class="btn btn-outline-danger" href="{% url 'coaching:coach_delete' coach.pk %}">Delete</a>
+                                    </div>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="{% if is_manager %}5{% else %}4{% endif %}" class="text-secondary">No coach profiles yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endif %}
+
+<section class="module-section">
+    <h2 class="h5 mb-3">
+        {% if is_manager %}Appointments{% elif is_coach %}Assigned Appointments{% else %}My Coach Appointments{% endif %}
+    </h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    {% if is_manager or is_coach %}<th>Member</th>{% endif %}
+                    {% if not is_coach %}<th>Coach</th>{% endif %}
+                    <th>Schedule</th>
+                    <th>Focus</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appointment in appointments %}
+                    <tr>
+                        {% if is_manager or is_coach %}<td class="fw-semibold">{{ appointment.member.username }}</td>{% endif %}
+                        {% if not is_coach %}<td>{{ appointment.coach }}</td>{% endif %}
+                        <td>{{ appointment.appointment_date }} {{ appointment.start_time }}-{{ appointment.end_time }}</td>
+                        <td>{{ appointment.focus_area }}</td>
+                        <td>
+                            {% if appointment.status == "completed" %}
+                                <span class="badge text-bg-success">{{ appointment.get_status_display }}</span>
+                            {% elif appointment.status == "pending" %}
+                                <span class="badge text-bg-warning">{{ appointment.get_status_display }}</span>
+                            {% elif appointment.status == "cancelled" %}
+                                <span class="badge text-bg-danger">{{ appointment.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge text-bg-info">{{ appointment.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-secondary" href="{% url 'coaching:appointment_detail' appointment.pk %}">View</a>
+                                {% if is_manager or is_coach %}
+                                    <a class="btn btn-outline-secondary" href="{% url 'coaching:appointment_update' appointment.pk %}">Edit</a>
+                                    <a class="btn btn-outline-success" href="{% url 'coaching:appointment_complete' appointment.pk %}">Complete</a>
+                                {% endif %}
+                                {% if is_manager %}
+                                    <a class="btn btn-outline-danger" href="{% url 'coaching:appointment_delete' appointment.pk %}">Delete</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-secondary">No appointments yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

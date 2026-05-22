@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm {{ action|title }} | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'accounts:index' as cancel_url %}
+{% if action == 'deactivate' %}
+    {% include "shared/confirm_action.html" with confirm_title="Deactivate user" confirm_message="Deactivate this user account?" confirm_object=user_obj.username confirm_button_label="Deactivate" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% else %}
+    {% include "shared/confirm_action.html" with confirm_title="Reactivate user" confirm_message="Reactivate this user account?" confirm_object=user_obj.username confirm_button_label="Reactivate" confirm_button_class="btn-success" cancel_url=cancel_url %}
+{% endif %}
+{% endblock %}

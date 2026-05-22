@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Detail | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<section class="module-section mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-secondary small fw-semibold mb-2">Appointment record</p>
+            <h1 class="h3 fw-semibold mb-1">{{ appointment.member.get_full_name|default:appointment.member.username }}</h1>
+            <p class="text-secondary mb-0">With {{ appointment.coach }} for {{ appointment.focus_area }}</p>
+        </div>
+        <div class="d-flex align-items-start gap-2 flex-wrap">
+            <a class="btn btn-outline-secondary" href="{% url 'coaching:index' %}">Back</a>
+            {% if can_manage %}
+                <a class="btn btn-primary" href="{% url 'coaching:appointment_update' appointment.pk %}">Edit</a>
+                <a class="btn btn-outline-success" href="{% url 'coaching:appointment_complete' appointment.pk %}">Complete</a>
+                <a class="btn btn-outline-primary" href="{% url 'coaching:session_report_upsert' appointment.pk %}">Session Report</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="detail-row">
+                <span>Coach</span>
+                <strong>{{ appointment.coach }}</strong>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="detail-row">
+                <span>Status</span>
+                <strong>{{ appointment.get_status_display }}</strong>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="detail-row">
+                <span>Schedule</span>
+                <strong>{{ appointment.appointment_date }} {{ appointment.start_time }}-{{ appointment.end_time }}</strong>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="detail-row">
+                <span>Notes</span>
+                <strong>{{ appointment.notes|default:"No notes" }}</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="module-section">
+    <h2 class="h5 mb-3">Session Report</h2>
+    {% if report %}
+        <div class="detail-row mb-3">
+            <span>Summary</span>
+            <strong>{{ report.summary }}</strong>
+        </div>
+        <div class="detail-row mb-3">
+            <span>Progress Notes</span>
+            <strong>{{ report.progress_notes|default:"No progress notes" }}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Recommendations</span>
+            <strong>{{ report.recommendations|default:"No recommendations" }}</strong>
+        </div>
+    {% else %}
+        <p class="text-secondary mb-0">No session report has been saved yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

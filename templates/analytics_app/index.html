@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex flex-column flex-lg-row justify-content-between gap-3">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">Admin and Staff module</p>
+        <h1 class="h2 fw-semibold mb-2">Analytics Dashboard</h1>
+        <p class="mb-0 text-secondary">Database-backed counts and summaries from the implemented CRUD modules.</p>
+    </div>
+    <div class="align-self-lg-start">
+        <a class="btn btn-primary" href="{% url 'analytics_app:export_pdf' %}">Export PDF</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="metric-panel"><span>Active memberships</span><strong>{{ totals.active_memberships }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-panel"><span>Bookings</span><strong>{{ totals.bookings }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-panel"><span>Appointments</span><strong>{{ totals.appointments }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-panel"><span>Attendance logs</span><strong>{{ totals.attendance }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-panel"><span>Inventory items</span><strong>{{ totals.inventory }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-panel"><span>Low stock</span><strong>{{ totals.low_stock }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-panel"><span>Feedback</span><strong>{{ totals.feedback }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-panel"><span>Payments</span><strong>PHP {{ totals.payments }}</strong></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <section class="module-section h-100">
+            <h2 class="h5 mb-3">Appointment Statuses</h2>
+            <div class="list-group list-group-flush">
+                {% for item in appointment_statuses %}
+                    <div class="list-group-item px-0 d-flex justify-content-between">
+                        <span>{{ item.status|title }}</span>
+                        <strong>{{ item.total }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary mb-0">No appointment records yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="module-section h-100">
+            <h2 class="h5 mb-3">Booking Statuses</h2>
+            <div class="list-group list-group-flush">
+                {% for item in booking_statuses %}
+                    <div class="list-group-item px-0 d-flex justify-content-between">
+                        <span>{{ item.status|title }}</span>
+                        <strong>{{ item.total }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary mb-0">No booking records yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="module-section h-100">
+            <h2 class="h5 mb-3">Low-Stock Inventory</h2>
+            <div class="list-group list-group-flush">
+                {% for item in low_stock_items %}
+                    <div class="list-group-item px-0 d-flex justify-content-between">
+                        <span>{{ item.name }}</span>
+                        <strong>{{ item.quantity }} {{ item.unit }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary mb-0">No low-stock items.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="module-section h-100">
+            <h2 class="h5 mb-3">Recent Feedback</h2>
+            <div class="list-group list-group-flush">
+                {% for feedback in recent_feedback %}
+                    <div class="list-group-item px-0">
+                        <strong>{{ feedback.subject }}</strong>
+                        <div class="text-secondary small">{{ feedback.submitted_by.username }} &middot; {{ feedback.get_status_display }} &middot; {{ feedback.rating }}/5</div>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary mb-0">No feedback yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

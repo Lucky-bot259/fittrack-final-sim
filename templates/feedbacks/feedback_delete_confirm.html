@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Feedback | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'feedbacks:index' as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete feedback" confirm_message="Delete this feedback entry?" confirm_object=feedback.subject confirm_button_label="Delete Feedback" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

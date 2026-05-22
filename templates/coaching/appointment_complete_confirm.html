@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Complete Appointment | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'coaching:appointment_detail' appointment.pk as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Complete appointment" confirm_message="Mark this appointment as completed?" confirm_object=appointment.focus_area confirm_button_label="Complete Session" confirm_button_class="btn-success" cancel_url=cancel_url %}
+{% endblock %}

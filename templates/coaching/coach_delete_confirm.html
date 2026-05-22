@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Coach Profile | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'coaching:index' as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete coach profile" confirm_message="Delete this coach profile? Profiles with appointments are protected." confirm_object=coach confirm_button_label="Delete Coach Profile" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

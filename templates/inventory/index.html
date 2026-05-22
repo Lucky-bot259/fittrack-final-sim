@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
+        <h1 class="h2 fw-semibold mb-2">Inventory</h1>
+        <p class="mb-0 text-secondary">Track stock levels, reorder points, and low-stock operational needs.</p>
+    </div>
+    <a class="btn btn-primary align-self-start" href="{% url 'inventory:item_create' %}">Add Item</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-panel"><span>Items</span><strong>{{ item_count }}</strong></div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel"><span>Total quantity</span><strong>{{ total_quantity }}</strong></div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel"><span>Low stock</span><strong>{{ low_stock_count }}</strong></div>
+    </div>
+</div>
+
+{% if low_stock_items %}
+    <section class="module-section accent-section mb-4">
+        <h2 class="h5 mb-3">Low-Stock Items</h2>
+        <div class="d-flex flex-wrap gap-2">
+            {% for item in low_stock_items %}
+                <span class="badge text-bg-warning">{{ item.name }}: {{ item.quantity }} {{ item.unit }}</span>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+<section class="module-section">
+    <h2 class="h5 mb-3">Inventory Items</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Reorder Level</th>
+                    <th>Supplier</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr class="{% if item.is_low_stock %}table-warning{% endif %}">
+                        <td>
+                            <strong>{{ item.name }}</strong>
+                            <div class="text-secondary small">{{ item.notes|default:"No notes" }}</div>
+                        </td>
+                        <td>{{ item.get_category_display }}</td>
+                        <td>{{ item.quantity }} {{ item.unit }}</td>
+                        <td>{{ item.reorder_level }} {{ item.unit }}</td>
+                        <td>{{ item.supplier|default:"-" }}</td>
+                        <td>
+                            {% if item.is_low_stock %}
+                                <span class="badge text-bg-warning">Low stock</span>
+                            {% elif item.is_active %}
+                                <span class="badge text-bg-success">Available</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-secondary" href="{% url 'inventory:item_update' item.pk %}">Edit</a>
+                                <a class="btn btn-outline-danger" href="{% url 'inventory:item_delete' item.pk %}">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-secondary">No inventory items yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

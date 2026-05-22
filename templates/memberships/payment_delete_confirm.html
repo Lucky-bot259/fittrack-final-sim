@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Payment | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'memberships:membership_detail' payment.membership.pk as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete payment" confirm_message="Delete this payment record?" confirm_object=payment confirm_button_label="Delete Payment" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

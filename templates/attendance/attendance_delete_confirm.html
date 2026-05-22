@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Attendance Log | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'attendance:index' as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete attendance log" confirm_message="Delete this attendance log?" confirm_object=log.member.username confirm_button_label="Delete Log" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

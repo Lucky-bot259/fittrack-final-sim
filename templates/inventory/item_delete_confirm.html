@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Inventory Item | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+{% url 'inventory:index' as cancel_url %}
+{% include "shared/confirm_action.html" with confirm_title="Delete inventory item" confirm_message="Delete this inventory item?" confirm_object=item.name confirm_button_label="Delete Item" confirm_button_class="btn-danger" cancel_url=cancel_url %}
+{% endblock %}

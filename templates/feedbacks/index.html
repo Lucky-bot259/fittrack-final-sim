@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
+        <h1 class="h2 fw-semibold mb-2">Feedback</h1>
+        <p class="mb-0 text-secondary">
+            {% if is_admin %}
+                Review member feedback and record service responses.
+            {% elif is_coach %}
+                Read member feedback as coaching context.
+            {% else %}
+                Submit feedback and view responses from the gym team.
+            {% endif %}
+        </p>
+    </div>
+    {% if not is_admin and not is_coach %}
+        <a class="btn btn-primary align-self-start" href="{% url 'feedbacks:feedback_submit' %}">Submit Feedback</a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-panel"><span>Feedback entries</span><strong>{{ feedback_count }}</strong></div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel"><span>New</span><strong>{{ new_count }}</strong></div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-panel"><span>Resolved</span><strong>{{ resolved_count }}</strong></div>
+    </div>
+</div>
+
+<section class="module-section">
+    <h2 class="h5 mb-3">Feedback List</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Member</th>
+                    <th>Category</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for feedback in feedback_entries %}
+                    <tr>
+                        <td class="fw-semibold">{{ feedback.subject }}</td>
+                        <td>{{ feedback.submitted_by.username }}</td>
+                        <td>{{ feedback.get_category_display }}</td>
+                        <td>{{ feedback.rating }}/5</td>
+                        <td>
+                            {% if feedback.status == "resolved" %}
+                                <span class="badge text-bg-success">{{ feedback.get_status_display }}</span>
+                            {% elif feedback.status == "reviewed" %}
+                                <span class="badge text-bg-info">{{ feedback.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">{{ feedback.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-secondary" href="{% url 'feedbacks:feedback_detail' feedback.pk %}">View</a>
+                                {% if is_admin %}
+                                    <a class="btn btn-outline-secondary" href="{% url 'feedbacks:feedback_review' feedback.pk %}">Review</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'feedbacks:feedback_delete' feedback.pk %}">Delete</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-secondary">No feedback entries yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

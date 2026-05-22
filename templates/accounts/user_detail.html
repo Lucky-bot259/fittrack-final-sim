@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user_obj.username }} | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<section class="module-section">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-secondary small fw-semibold mb-2">User record</p>
+            <h1 class="h3 fw-semibold mb-1">{{ user_obj.username }}</h1>
+            <p class="text-secondary mb-0">{{ user_obj.email|default:"No email on file" }}</p>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:index' %}">Back</a>
+            <a class="btn btn-primary" href="{% url 'accounts:user_update' user_obj.pk %}">Edit User</a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="detail-row">
+                <span>Full name</span>
+                <strong>{{ user_obj.get_full_name|default:"-" }}</strong>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="detail-row">
+                <span>Status</span>
+                <strong>{% if user_obj.is_active %}Active{% else %}Inactive{% endif %}</strong>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="detail-row">
+                <span>Role</span>
+                <strong>
+                    {% for group in user_obj.groups.all %}
+                        {{ group.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        No role
+                    {% endfor %}
+                </strong>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="detail-row">
+                <span>Staff/admin flags</span>
+                <strong>{% if user_obj.is_staff %}Staff{% else %}No staff flag{% endif %}{% if user_obj.is_superuser %}, Superuser{% endif %}</strong>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Gym Actions | FitTrack Final Sim{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <p class="text-uppercase text-secondary small fw-semibold mb-2">Admin-only accountability</p>
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div>
+            <h1 class="h2 fw-semibold mb-2">Gym Actions and Audit Log</h1>
+            <p class="mb-0 text-secondary">Recent important actions captured across the demo modules.</p>
+        </div>
+        <div class="metric-panel flex-shrink-0">
+            <span>Matching logs</span>
+            <strong>{{ log_count }}</strong>
+        </div>
+    </div>
+</div>
+
+<section class="module-section mb-4">
+    <form class="row g-3 align-items-end" method="get">
+        <div class="col-md-3">
+            <label class="form-label" for="module">Module</label>
+            <select class="form-select" id="module" name="module">
+                <option value="">All modules</option>
+                {% for module in module_options %}
+                    <option value="{{ module }}" {% if filters.module == module %}selected{% endif %}>{{ module }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="action">Action</label>
+            <select class="form-select" id="action" name="action">
+                <option value="">All actions</option>
+                {% for action in action_options %}
+                    <option value="{{ action }}" {% if filters.action == action %}selected{% endif %}>{{ action|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="actor">Actor</label>
+            <select class="form-select" id="actor" name="actor">
+                <option value="">All actors</option>
+                {% for actor in actor_options %}
+                    <option value="{{ actor.pk }}" {% if filters.actor == actor.pk|stringformat:"s" %}selected{% endif %}>{{ actor.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="date">Date</label>
+            <input class="form-control" id="date" type="date" name="date" value="{{ filters.date }}">
+        </div>
+        <div class="col-md-1 d-grid">
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </div>
+    </form>
+</section>
+
+<section class="module-section">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Actor</th>
+                    <th>Module</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td class="text-nowrap">{{ log.created_at|date:"M d, Y h:i A" }}</td>
+                        <td>{{ log.actor.username|default:"System" }}</td>
+                        <td><span class="badge text-bg-secondary">{{ log.module }}</span></td>
+                        <td>{{ log.action|title }}</td>
+                        <td>
+                            {{ log.target_label|default:"-" }}
+                            {% if log.target_reference %}
+                                <div class="text-secondary small">#{{ log.target_reference }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.message|default:"-" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-secondary">No audit log entries match the current filters.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
