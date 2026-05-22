@@ -21,7 +21,8 @@ Models:
 
 Working responsibilities:
 - Admin user CRUD-like management with deactivate/reactivate instead of hard delete.
-- Admin role group create/edit/delete where safe.
+- Admin user filtering by Django Group/role.
+- Seeded Django Group roles remain visible with assigned user counts.
 - User/role changes create audit entries.
 
 ## `memberships`
@@ -37,6 +38,7 @@ Working responsibilities:
 - Plan CRUD.
 - Membership CRUD/status updates.
 - Member plan application.
+- Duplicate open membership validation: one pending/active membership per member.
 - Manual payment record CRUD.
 - Membership/payment actions create audit entries.
 
@@ -98,16 +100,17 @@ Working responsibilities:
 
 ## `feedbacks`
 Purpose:
-- Collect member feedback and support review workflow.
+- Collect member feedback, support coach-targeted feedback, and support review workflow.
 
 Models:
 - `Feedback`
 
 Working responsibilities:
-- Member feedback submission.
-- Admin review/response/delete.
-- Coach feedback context view.
-- Feedback submission creates admin notification records.
+- Member feedback submission with optional coach target for coaching feedback.
+- Admin/Staff type filter and review/response workflow.
+- Admin delete workflow.
+- Coach view is scoped to coaching feedback targeted to that coach profile.
+- Feedback submission creates Admin/Staff notification records.
 - Feedback actions create audit entries.
 
 ## `notifications_app`

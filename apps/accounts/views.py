@@ -11,12 +11,16 @@ from .forms import RoleForm, UserCreateForm, UserUpdateForm
 
 @role_required("Admin")
 def index(request):
-    users = User.objects.prefetch_related("groups").order_by("username")
     roles = Group.objects.annotate(user_count=Count("user")).order_by("name")
+    selected_role = request.GET.get("role", "")
+    users = User.objects.prefetch_related("groups").order_by("username")
+    if selected_role:
+        users = users.filter(groups__name=selected_role).distinct()
     context = {
         "title": "Accounts and Roles",
         "users": users,
         "roles": roles,
+        "selected_role": selected_role,
         "user_count": users.count(),
         "active_count": users.filter(is_active=True).count(),
         "role_count": roles.count(),

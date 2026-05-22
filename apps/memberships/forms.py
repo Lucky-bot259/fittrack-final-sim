@@ -65,10 +65,25 @@ class MembershipForm(BootstrapModelFormMixin, forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        member = cleaned_data.get("member")
         start_date = cleaned_data.get("start_date")
         end_date = cleaned_data.get("end_date")
+        status = cleaned_data.get("status")
         if start_date and end_date and end_date < start_date:
             raise forms.ValidationError("Membership end date must be on or after the start date.")
+        if member and status in [Membership.Status.PENDING, Membership.Status.ACTIVE]:
+            existing_membership = Membership.objects.filter(
+                member=member,
+                status__in=[Membership.Status.PENDING, Membership.Status.ACTIVE],
+            )
+            if self.instance and self.instance.pk:
+                existing_membership = existing_membership.exclude(pk=self.instance.pk)
+            existing_membership = existing_membership.select_related("plan").first()
+            if existing_membership:
+                raise forms.ValidationError(
+                    f"Existing plan already: {member.username} has "
+                    f"{existing_membership.plan.name} marked {existing_membership.get_status_display().lower()}."
+                )
         return cleaned_data
 
 

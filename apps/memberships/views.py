@@ -38,6 +38,7 @@ def index(request):
     plans = MembershipPlan.objects.annotate(member_count=Count("memberships")).order_by("name")
     if not is_manager:
         plans = plans.filter(is_active=True)
+    open_membership = memberships.filter(status__in=[Membership.Status.PENDING, Membership.Status.ACTIVE]).first()
     applied_plan_ids = list(
         memberships.filter(status__in=[Membership.Status.PENDING, Membership.Status.ACTIVE]).values_list("plan_id", flat=True)
     )
@@ -48,6 +49,7 @@ def index(request):
         "memberships": memberships,
         "payments": payments[:8],
         "applied_plan_ids": applied_plan_ids,
+        "open_membership": open_membership,
         "is_manager": is_manager,
         "current_role": primary_role(request.user),
         "plan_count": plans.count(),
@@ -126,13 +128,16 @@ def membership_apply(request, plan_pk):
     plan = get_object_or_404(MembershipPlan, pk=plan_pk, is_active=True)
     existing_membership = Membership.objects.filter(
         member=request.user,
-        plan=plan,
         status__in=[Membership.Status.PENDING, Membership.Status.ACTIVE],
-    ).first()
+    ).select_related("plan").first()
 
     if request.method == "POST":
         if existing_membership:
-            messages.info(request, f"You already have a {existing_membership.get_status_display().lower()} request for {plan.name}.")
+            messages.error(
+                request,
+                f"Existing plan already: you already have {existing_membership.plan.name} "
+                f"marked {existing_membership.get_status_display().lower()}.",
+            )
             return redirect("memberships:membership_detail", pk=existing_membership.pk)
         membership = Membership.objects.create(
             member=request.user,

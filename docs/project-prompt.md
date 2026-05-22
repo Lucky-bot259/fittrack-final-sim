@@ -34,8 +34,11 @@ Maintain and refine a responsive Python/Django web app that demonstrates the mai
 
 ## Current Implementation Notes
 - Accounts and roles use Django `User` and `Group`.
+- Accounts focuses on user management and role filtering; seeded Django Groups remain the role source for the demo.
 - Data-owning modules have models, forms, views, urls, admin registration, templates, and migrations.
 - Member-facing request flows generally create pending records.
+- Membership flows prevent duplicate pending/active memberships for the same member.
+- Feedback supports type filtering, coach-targeted coaching feedback, and Coach-scoped feedback visibility.
 - Analytics reads from the current database records rather than a separate analytics model.
 - Analytics PDF export uses ReportLab and logs an audit event.
 - Gym Actions is Admin-only and displays `AuditLog` records.

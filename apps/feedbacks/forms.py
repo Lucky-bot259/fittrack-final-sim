@@ -1,5 +1,7 @@
 from django import forms
 
+from apps.coaching.models import CoachProfile
+
 from .models import Feedback
 
 
@@ -15,13 +17,26 @@ class BootstrapModelFormMixin:
 class FeedbackSubmitForm(BootstrapModelFormMixin, forms.ModelForm):
     class Meta:
         model = Feedback
-        fields = ("category", "rating", "subject", "message")
+        fields = ("category", "coach", "rating", "subject", "message")
         widgets = {"message": forms.Textarea(attrs={"rows": 4})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["coach"].queryset = CoachProfile.objects.filter(is_active=True).select_related("user")
+        self.fields["coach"].required = False
+        self.fields["coach"].help_text = "Choose a coach when the feedback type is Coaching."
         self.fields["rating"].widget.attrs.update({"min": 1, "max": 5})
         self._apply_bootstrap()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        category = cleaned_data.get("category")
+        coach = cleaned_data.get("coach")
+        if category == Feedback.Category.COACHING and coach is None:
+            self.add_error("coach", "Select the coach this feedback is for.")
+        if category != Feedback.Category.COACHING:
+            cleaned_data["coach"] = None
+        return cleaned_data
 
     def clean_rating(self):
         rating = self.cleaned_data["rating"]

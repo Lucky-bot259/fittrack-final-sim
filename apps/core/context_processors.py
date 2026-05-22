@@ -10,7 +10,7 @@ NAV_MODULES = [
     {"label": "Facilities", "url_name": "facilities:index", "app": "facilities", "roles": ["Admin", "Staff", "Member"]},
     {"label": "Attendance", "url_name": "attendance:index", "app": "attendance", "roles": ["Admin", "Staff", "Coach", "Member"]},
     {"label": "Inventory", "url_name": "inventory:index", "app": "inventory", "roles": ["Admin", "Staff"]},
-    {"label": "Feedback", "url_name": "feedbacks:index", "app": "feedbacks", "roles": ["Admin", "Coach", "Member"]},
+    {"label": "Feedback", "url_name": "feedbacks:index", "app": "feedbacks", "roles": ["Admin", "Staff", "Coach", "Member"]},
     {
         "label": "Notifications",
         "url_name": "notifications_app:index",

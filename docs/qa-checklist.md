@@ -31,17 +31,21 @@ Use this checklist before screenshots, demo recording, or submission. This check
 
 ## Accounts and Roles
 - [ ] Admin can view user list.
+- [ ] Admin can filter users by role.
 - [ ] Admin can create user.
 - [ ] Admin can view user detail.
 - [ ] Admin can edit user profile and assigned group.
 - [ ] Admin can deactivate/reactivate user.
-- [ ] Admin can create/edit/delete Django groups used as roles.
+- [ ] Role list shows existing Django groups and assigned user counts.
+- [ ] Visible Accounts page does not show a Create Role button.
 - [ ] User/role actions create audit log entries.
 
 ## Memberships
 - [ ] Admin/Staff can create/edit/delete membership plan.
 - [ ] Member can view available active plans.
 - [ ] Member can apply for membership.
+- [ ] Member with existing pending/active membership sees duplicate protection / "Existing plan already" behavior.
+- [ ] Admin/Staff cannot assign a second pending/active membership to the same member.
 - [ ] Admin/Staff can assign membership directly.
 - [ ] Admin/Staff can update membership status.
 - [ ] Admin/Staff can create/edit/delete payment records.
@@ -80,10 +84,13 @@ Use this checklist before screenshots, demo recording, or submission. This check
 
 ## Feedback and Notifications
 - [ ] Member can submit feedback.
-- [ ] Feedback submission creates admin notification row.
-- [ ] Admin can review/respond to feedback.
+- [x] Coaching feedback requires selecting a target coach.
+- [x] Coach can only see coaching feedback targeted to their coach profile.
+- [x] Staff can access Feedback and filter by feedback type.
+- [ ] Feedback submission creates Admin/Staff notification row.
+- [ ] Admin/Staff can review/respond to feedback.
 - [ ] Admin can delete feedback.
-- [ ] Coach can view feedback context.
+- [ ] Admin/Staff can view all coach-targeted feedback.
 - [ ] Users can view notifications visible to their role/account.
 - [ ] Users can mark notifications read/unread through POST forms.
 - [x] Notification read/unread URLs reject direct GET mutation.

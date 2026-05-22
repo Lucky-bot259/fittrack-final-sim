@@ -19,12 +19,12 @@ The original FitTrack idea is larger than what is practical to implement and def
 
 ## Current Implemented Scope
 - Accounts and roles through Django `User` and `Group`
-- Membership plans, memberships, member applications, and manual payment records
+- Membership plans, memberships, duplicate-protected member applications, and manual payment records
 - Coach profiles, appointments, appointment completion, and session reports
 - Facilities and venue bookings
 - Attendance logs
 - Inventory items and low-stock indicators
-- Feedback and in-app database notifications
+- Feedback with type filtering, coach-targeted coaching feedback, and in-app database notifications
 - Analytics dashboard over current database records
 - Analytics PDF export with ReportLab
 - Admin-only Gym Actions page over `AuditLog` records

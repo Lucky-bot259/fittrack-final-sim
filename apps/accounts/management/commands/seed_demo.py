@@ -459,9 +459,11 @@ class Command(BaseCommand):
             self.stdout.write(f"Inventory {item.name}: {status}")
 
     def _seed_feedback_notifications(self, users):
+        from apps.coaching.models import CoachProfile
         from apps.feedbacks.models import Feedback
         from apps.notifications_app.models import Notification
 
+        coach_profile = CoachProfile.objects.filter(user=users["coach"]).first()
         feedback_entries = [
             {
                 "submitted_by": users["member"],
@@ -476,6 +478,7 @@ class Command(BaseCommand):
                 "submitted_by": users["member"],
                 "category": Feedback.Category.COACHING,
                 "rating": 5,
+                "coach": coach_profile,
                 "subject": "Coach session helped",
                 "message": "The movement assessment made my routine easier to understand.",
                 "status": Feedback.Status.RESOLVED,

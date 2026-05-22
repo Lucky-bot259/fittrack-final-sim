@@ -30,10 +30,7 @@
             <div class="nav-actions d-flex align-items-center gap-2">
                 <span class="badge text-bg-light role-badge">{{ current_role }}</span>
                 {% if request.user.is_authenticated %}
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button class="btn btn-sm btn-nav-outline" type="submit">Log out</button>
-                    </form>
+                    <button class="btn btn-sm btn-nav-outline" type="button" data-bs-toggle="modal" data-bs-target="#logoutConfirmModal">Log out</button>
                 {% else %}
                     <a class="btn btn-sm btn-primary" href="{% url 'login' %}">Log in</a>
                 {% endif %}
@@ -74,6 +71,29 @@
             </div>
         </div>
     </main>
+
+    {% if request.user.is_authenticated %}
+        <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="logoutConfirmModalLabel">Log out</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="text-secondary mb-0">End your current FitTrack Final Sim session?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-primary" type="submit">Log out</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>

@@ -8,16 +8,16 @@
         <p class="text-uppercase text-secondary small fw-semibold mb-2">{{ current_role }} module</p>
         <h1 class="h2 fw-semibold mb-2">Feedback</h1>
         <p class="mb-0 text-secondary">
-            {% if is_admin %}
-                Review member feedback and record service responses.
+            {% if is_manager %}
+                Review member feedback, filter by type, and record service responses.
             {% elif is_coach %}
-                Read member feedback as coaching context.
+                Read coaching feedback assigned to your coach profile.
             {% else %}
                 Submit feedback and view responses from the gym team.
             {% endif %}
         </p>
     </div>
-    {% if not is_admin and not is_coach %}
+    {% if not is_manager and not is_coach %}
         <a class="btn btn-primary align-self-start" href="{% url 'feedbacks:feedback_submit' %}">Submit Feedback</a>
     {% endif %}
 </div>
@@ -34,14 +34,35 @@
     </div>
 </div>
 
+{% if is_manager %}
+    <section class="module-section mb-4">
+        <form class="row g-3 align-items-end" method="get">
+            <div class="col-md-5 col-lg-4">
+                <label class="form-label" for="category">Feedback Type</label>
+                <select class="form-select" id="category" name="category">
+                    <option value="">All feedback types</option>
+                    {% for value, label in category_options %}
+                        <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-auto">
+                <button class="btn btn-primary" type="submit">Filter</button>
+                <a class="btn btn-outline-secondary" href="{% url 'feedbacks:index' %}">Reset</a>
+            </div>
+        </form>
+    </section>
+{% endif %}
+
 <section class="module-section">
-    <h2 class="h5 mb-3">Feedback List</h2>
+    <h2 class="h5 mb-3">{% if is_coach %}Coach Feedback{% else %}Feedback List{% endif %}</h2>
     <div class="table-responsive">
         <table class="table align-middle">
             <thead>
                 <tr>
                     <th>Subject</th>
                     <th>Member</th>
+                    <th>Coach</th>
                     <th>Category</th>
                     <th>Rating</th>
                     <th>Status</th>
@@ -53,6 +74,7 @@
                     <tr>
                         <td class="fw-semibold">{{ feedback.subject }}</td>
                         <td>{{ feedback.submitted_by.username }}</td>
+                        <td>{{ feedback.coach|default:"-" }}</td>
                         <td>{{ feedback.get_category_display }}</td>
                         <td>{{ feedback.rating }}/5</td>
                         <td>
@@ -67,8 +89,10 @@
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 <a class="btn btn-outline-secondary" href="{% url 'feedbacks:feedback_detail' feedback.pk %}">View</a>
-                                {% if is_admin %}
+                                {% if is_manager %}
                                     <a class="btn btn-outline-secondary" href="{% url 'feedbacks:feedback_review' feedback.pk %}">Review</a>
+                                {% endif %}
+                                {% if is_admin %}
                                     <a class="btn btn-outline-danger" href="{% url 'feedbacks:feedback_delete' feedback.pk %}">Delete</a>
                                 {% endif %}
                             </div>
@@ -76,7 +100,7 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6" class="text-secondary">No feedback entries yet.</td>
+                        <td colspan="7" class="text-secondary">No feedback entries match the current view.</td>
                     </tr>
                 {% endfor %}
             </tbody>

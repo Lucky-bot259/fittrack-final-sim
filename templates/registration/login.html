@@ -6,25 +6,56 @@
 <div class="auth-shell">
     <section class="auth-panel">
         <div class="auth-heading">
+            <div class="auth-mark mb-3">FT</div>
             <p class="eyebrow mb-2">FitTrack Portal</p>
-            <h1 class="h3 fw-semibold mb-2">Sign in to operations</h1>
-            <p class="text-secondary mb-0">Use a seeded demo account to open the role-specific workflow screens.</p>
+            <h1 class="auth-title mb-2">Sign in to operations</h1>
+            <p class="auth-copy mb-0">Open the role-specific workflow screens for memberships, bookings, coaching, attendance, stock, feedback, analytics, and audit history.</p>
         </div>
         <div class="auth-body">
             {% if form.errors %}
                 <div class="alert alert-danger" role="alert">Please check your username and password.</div>
             {% endif %}
-            <form method="post">
+            <form class="auth-form" method="post" novalidate>
                 {% csrf_token %}
-                <div class="mb-3">
+                {% for hidden_field in form.hidden_fields %}
+                    {{ hidden_field }}
+                {% endfor %}
+                {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                {% endif %}
+                <div class="auth-field">
                     <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
-                    {{ form.username }}
+                    <input
+                        class="form-control auth-control{% if form.username.errors %} is-invalid{% endif %}"
+                        id="{{ form.username.id_for_label }}"
+                        name="{{ form.username.html_name }}"
+                        type="text"
+                        value="{{ form.username.value|default_if_none:'' }}"
+                        autocomplete="username"
+                        placeholder="Enter username"
+                        required
+                        autofocus
+                    >
+                    {% for error in form.username.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
-                <div class="mb-3">
+                <div class="auth-field">
                     <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
-                    {{ form.password }}
+                    <input
+                        class="form-control auth-control{% if form.password.errors %} is-invalid{% endif %}"
+                        id="{{ form.password.id_for_label }}"
+                        name="{{ form.password.html_name }}"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Enter password"
+                        required
+                    >
+                    {% for error in form.password.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
-                <button class="btn btn-primary w-100" type="submit">Log in</button>
+                <button class="btn btn-primary auth-submit w-100" type="submit">Log in</button>
             </form>
         </div>
     </section>

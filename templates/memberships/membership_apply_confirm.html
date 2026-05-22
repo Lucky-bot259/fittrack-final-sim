@@ -15,7 +15,7 @@
             </div>
             {% if existing_membership %}
                 <div class="alert alert-info">
-                    You already have a {{ existing_membership.get_status_display|lower }} request for this plan.
+                    Existing plan already: you already have {{ existing_membership.plan.name }} marked {{ existing_membership.get_status_display|lower }}.
                 </div>
                 <a class="btn btn-primary" href="{% url 'memberships:membership_detail' existing_membership.pk %}">View Membership</a>
                 <a class="btn btn-outline-secondary" href="{% url 'memberships:index' %}">Back</a>

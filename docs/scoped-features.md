@@ -4,12 +4,12 @@ This project is a web-only Django simulation of the original FitTrack capstone. 
 
 ## Included and Working
 1. Accounts and roles through Django `User` and `Group`
-2. Membership plans, member memberships, member plan applications, and manual payment records
+2. Membership plans, member memberships, member plan applications with duplicate open-membership protection, and manual payment records
 3. Coach profiles, appointments, appointment completion, and session reports
 4. Facilities and venue bookings
 5. Attendance logs
 6. Inventory items and low-stock visibility
-7. Feedback and in-app database notifications
+7. Feedback with type filtering, coach-targeted coaching feedback, and in-app database notifications
 8. Analytics dashboard with simple aggregate counts and summaries
 9. Analytics PDF export using ReportLab
 10. Admin-only Gym Actions page

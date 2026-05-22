@@ -4,10 +4,10 @@ This file maps the current FitTrack Final Sim implementation to the Django modul
 
 | Current Feature | Django Module | Status | Notes |
 | --- | --- | --- | --- |
-| Accounts and roles | `accounts`, `core` | Working | Uses Django `User` and `Group`; no custom role hierarchy. |
+| Accounts and roles | `accounts`, `core` | Working | Uses Django `User` and `Group`; user list can filter by role; no custom role hierarchy. |
 | Membership plans | `memberships` | Working | Plan CRUD is implemented. |
-| Member membership application | `memberships` | Working | Member can view available plans and create pending membership. |
-| Membership assignment/status | `memberships` | Working | Admin/Staff can manage membership records and status. |
+| Member membership application | `memberships` | Working | Member can view available plans and create pending membership when no pending/active membership already exists. |
+| Membership assignment/status | `memberships` | Working | Admin/Staff can manage membership records and status; duplicate open memberships are blocked. |
 | Manual payments | `memberships` | Working / simplified | Manual `PaymentRecord`; no external gateway. |
 | Coach management | `coaching` | Working | Coach profiles are implemented. |
 | Coach appointments | `coaching` | Working | Appointment CRUD/status/report flow exists. |
@@ -16,7 +16,7 @@ This file maps the current FitTrack Final Sim implementation to the Django modul
 | Venue booking | `facilities` | Working | Booking CRUD/status flow exists. |
 | Attendance/activity | `attendance` | Working / simplified | Manual attendance logs. |
 | Inventory/equipment tracking | `inventory` | Working / simplified | Item CRUD and low-stock state. |
-| Feedback | `feedbacks` | Working | Member submission and Admin review are implemented. |
+| Feedback | `feedbacks` | Working | Member submission, coach-targeted coaching feedback, Staff/Admin filtering/review, and Coach-scoped visibility are implemented. |
 | Notifications | `notifications_app` | Working / simplified | In-app database records. |
 | MySQL database | `config` | Working config | Primary database backend is MySQL using env vars. |
 | Analytics dashboard | `analytics_app` | Working | Aggregated counts and summaries. |

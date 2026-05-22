@@ -20,6 +20,13 @@ class Feedback(models.Model):
         on_delete=models.CASCADE,
         related_name="feedback_entries",
     )
+    coach = models.ForeignKey(
+        "coaching.CoachProfile",
+        on_delete=models.SET_NULL,
+        related_name="feedback_entries",
+        blank=True,
+        null=True,
+    )
     category = models.CharField(max_length=30, choices=Category.choices, default=Category.SERVICE)
     rating = models.PositiveSmallIntegerField(default=5)
     subject = models.CharField(max_length=140)

@@ -38,7 +38,7 @@ Repository note:
 - `coaching` -> coach profiles, appointments, session reports
 - `attendance` -> attendance logs
 - `inventory` -> inventory items and low-stock state
-- `feedbacks` -> member feedback and admin review
+- `feedbacks` -> member feedback, optional coach-targeted feedback, Admin/Staff review, and Coach-scoped feedback visibility
 - `notifications_app` -> database-backed notifications
 - `analytics_app` -> dashboard plus PDF export
 - `gym_actions` -> Admin-only Gym Actions/Audit Log page
@@ -85,13 +85,13 @@ No custom models are currently defined in:
 ## Working Features by Module
 - Core: home page, role-aware collapsible sidebar, post-login redirect to the first allowed module, route protection through `role_required`.
 - UI shell: shared Bootstrap layout, thicker dark portal header, role-aware module sidebar, horizontal module launcher, responsive tables/cards/forms, status badges, and reusable custom confirmation modal for destructive/important confirmation pages.
-- Accounts: Admin can list, create, view, edit, deactivate, and reactivate users; Admin can create, edit, and safely delete Django groups used as roles.
-- Memberships: Admin/Staff can manage plans, memberships, statuses, and payment records; Members can view active plans and apply for membership.
+- Accounts: Admin can list/filter users by role, create, view, edit, deactivate, and reactivate users; Django groups remain the role system, with seeded roles used for the primary demo.
+- Memberships: Admin/Staff can manage plans, memberships, statuses, and payment records; Members can view active plans and apply only when they do not already have a pending/active membership.
 - Facilities: Admin/Staff can manage facilities and booking records; Members can create pending booking requests.
 - Coaching: Admin/Staff can manage coach profiles and appointments; Members can request appointments; Coaches can view assigned work and complete sessions with reports.
 - Attendance: Admin/Staff can create/edit/delete logs; Members can view their own logs; Coaches can view attendance context.
 - Inventory: Admin/Staff can create/edit/delete inventory items; low-stock items are calculated from `quantity <= reorder_level`.
-- Feedback: Members can submit feedback; Admin can review/respond/delete feedback; Coaches can view feedback context.
+- Feedback: Members can submit feedback and choose a coach for coaching feedback; Admin/Staff can view and filter feedback by type; Admin/Staff can review/respond; Admin can delete; Coaches only see coaching feedback targeted to their coach profile.
 - Notifications: Users can view and mark visible notifications read/unread; Admin/Staff can create/delete notifications.
 - Analytics: Admin/Staff can view aggregated counts, payment totals, booking/appointment statuses, low-stock inventory, recent feedback, and export a PDF report.
 - Gym Actions/Audit Log: Admin can review recent audit entries with module, action, actor, and date filters.
@@ -102,6 +102,7 @@ No custom models are currently defined in:
 - Membership plan price and payment amount must be greater than zero.
 - Membership duration must be at least one day.
 - Membership end date must be on or after the start date.
+- A member can only have one pending/active membership at a time; duplicate open membership attempts show an "Existing plan already" validation/error message.
 - Facility capacity must be at least one, and facility opening time must be earlier than closing time.
 - Venue booking and coaching appointment start times must be earlier than end times.
 - Coach years of experience, inventory quantity, and inventory reorder level cannot be negative.
@@ -122,7 +123,7 @@ Audit events are logged for the main demo actions:
 - session report create/update
 - attendance log create/update/delete
 - inventory item create/update/delete
-- feedback submit/review/delete
+- feedback submit/review/delete, including coach-targeted coaching feedback
 - notification create/delete
 - Analytics PDF export
 
@@ -144,7 +145,7 @@ Audit events are logged for the main demo actions:
 - Coach appointments -> implemented with coach profiles, appointments, completion, and session reports.
 - Attendance/activity history -> implemented as manual attendance logs.
 - Inventory/equipment tracking -> implemented as inventory item CRUD and low-stock visibility.
-- Feedback and notifications -> implemented as feedback records plus database notification records.
+- Feedback and notifications -> implemented as feedback records, optional coach targets, type filtering, and database notification records.
 - Audit logs/gym actions -> implemented as Admin-only Audit Log/Gym Actions page.
 - Analytics -> implemented as a dashboard plus PDF export over current database records.
 - Mobile member app -> excluded/future scope.
@@ -164,7 +165,7 @@ Audit events are logged for the main demo actions:
 - Admin/Staff create coach profiles -> member requests appointment -> coach completes session -> report is saved -> audit entries track coaching actions.
 - Admin/Staff create attendance logs -> member/coach views history -> analytics totals update.
 - Admin/Staff manage inventory -> low-stock state appears -> analytics low-stock count updates.
-- Member submits feedback -> admin notification is created -> admin reviews feedback -> audit entries track feedback review.
+- Member submits feedback -> coaching feedback can target a coach -> Admin/Staff notification is created -> Admin/Staff reviews feedback -> Coach sees only feedback targeted to them -> audit entries track feedback review.
 - Admin/Staff open Analytics -> dashboard reads current database records -> PDF export generates a report and audit entry.
 - Admin opens Gym Actions -> filters audit entries by module, action, actor, or date.
 
@@ -177,7 +178,7 @@ Audit events are logged for the main demo actions:
 - Coach profile, appointments, and a session report
 - Attendance logs
 - Inventory items, including low-stock examples
-- Feedback entries
+- Feedback entries, including coach-targeted coaching feedback
 - Notification records
 
 The seed command is intended to be repeatable for demo setup. It does not need to pre-seed audit logs because audit logs are created by user actions.

@@ -112,6 +112,8 @@
                             </div>
                             {% if plan.pk in applied_plan_ids %}
                                 <span class="badge text-bg-success">Applied</span>
+                            {% elif open_membership %}
+                                <span class="badge text-bg-secondary">Existing Plan</span>
                             {% else %}
                                 <a class="btn btn-primary btn-sm" href="{% url 'memberships:membership_apply' plan.pk %}">Apply</a>
                             {% endif %}

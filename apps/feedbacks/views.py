@@ -13,22 +13,31 @@ def _is_admin(user):
     return user_has_role(user, ["Admin"])
 
 
+def _is_manager(user):
+    return user_has_role(user, ["Admin", "Staff"])
+
+
 def _is_coach(user):
-    return user_has_role(user, ["Coach"])
+    return primary_role(user) == "Coach"
 
 
 def _feedback_queryset_for(user):
-    queryset = Feedback.objects.select_related("submitted_by")
-    if _is_admin(user) or _is_coach(user):
+    queryset = Feedback.objects.select_related("submitted_by", "coach__user")
+    if _is_manager(user):
         return queryset
+    if _is_coach(user):
+        return queryset.filter(category=Feedback.Category.COACHING, coach__user=user)
     return queryset.filter(submitted_by=user)
 
 
 def _notify_admins(feedback):
     from apps.notifications_app.models import Notification
 
-    admins = User.objects.filter(groups__name="Admin", is_active=True) | User.objects.filter(is_superuser=True, is_active=True)
-    for admin in admins.distinct():
+    recipients = (
+        User.objects.filter(groups__name__in=["Admin", "Staff"], is_active=True)
+        | User.objects.filter(is_superuser=True, is_active=True)
+    )
+    for admin in recipients.distinct():
         Notification.objects.create(
             recipient=admin,
             title="New member feedback",
@@ -37,18 +46,24 @@ def _notify_admins(feedback):
         )
 
 
-@role_required("Admin", "Coach", "Member")
+@role_required("Admin", "Staff", "Coach", "Member")
 def index(request):
     feedback_entries = _feedback_queryset_for(request.user)
+    selected_category = request.GET.get("category", "")
+    if _is_manager(request.user) and selected_category in Feedback.Category.values:
+        feedback_entries = feedback_entries.filter(category=selected_category)
     context = {
         "title": "Feedback",
         "current_role": primary_role(request.user),
         "is_admin": _is_admin(request.user),
+        "is_manager": _is_manager(request.user),
         "is_coach": _is_coach(request.user),
         "feedback_entries": feedback_entries,
         "feedback_count": feedback_entries.count(),
         "new_count": feedback_entries.filter(status=Feedback.Status.NEW).count(),
         "resolved_count": feedback_entries.filter(status=Feedback.Status.RESOLVED).count(),
+        "category_options": Feedback.Category.choices,
+        "selected_category": selected_category,
     }
     return render(request, "feedbacks/index.html", context)
 
@@ -74,19 +89,19 @@ def feedback_submit(request):
     return render(request, "feedbacks/feedback_form.html", {"form": form, "title": "Submit Feedback"})
 
 
-@role_required("Admin", "Coach", "Member")
+@role_required("Admin", "Staff", "Coach", "Member")
 def feedback_detail(request, pk):
     feedback = get_object_or_404(_feedback_queryset_for(request.user), pk=pk)
     return render(
         request,
         "feedbacks/feedback_detail.html",
-        {"feedback": feedback, "is_admin": _is_admin(request.user)},
+        {"feedback": feedback, "is_admin": _is_admin(request.user), "is_manager": _is_manager(request.user)},
     )
 
 
-@role_required("Admin")
+@role_required("Admin", "Staff")
 def feedback_review(request, pk):
-    feedback = get_object_or_404(Feedback, pk=pk)
+    feedback = get_object_or_404(_feedback_queryset_for(request.user), pk=pk)
     old_status = feedback.status
     form = FeedbackReviewForm(request.POST or None, instance=feedback)
     if request.method == "POST" and form.is_valid():
